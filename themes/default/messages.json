@@ -1,0 +1,18 @@
+{
+  "stop": {
+    "title": "✅ Task Complete",
+    "body": "Claude finished the task."
+  },
+  "notification": {
+    "title": "🙋 Needs Attention",
+    "body": "{message}"
+  },
+  "task_completed": {
+    "title": "🎉 Task Complete",
+    "body": "Background task finished."
+  },
+  "permission_request": {
+    "title": "🙋 Permission Required",
+    "body": "{tool} wants to run"
+  }
+}

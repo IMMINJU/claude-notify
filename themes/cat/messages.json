@@ -1,0 +1,18 @@
+{
+  "stop": {
+    "title": "😻 Done meow!",
+    "body": "Task is finished, meow~"
+  },
+  "notification": {
+    "title": "🙀 Hey meow!",
+    "body": "{message}"
+  },
+  "task_completed": {
+    "title": "😻 All done meow!",
+    "body": "Background task finished, meow~"
+  },
+  "permission_request": {
+    "title": "🙀 Wait meow!",
+    "body": "Can I run {tool}, meow?"
+  }
+}
