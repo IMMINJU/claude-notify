@@ -123,7 +123,7 @@ show_notification() {
         if ($env:CN_ICON) { $image = "<image placement=""appLogoOverride"" src=""$(& $esc $env:CN_ICON)""/>" }
         $attribution = ""
         if ($env:CN_PROJECT) { $attribution = "<text placement=""attribution"">$(& $esc $env:CN_PROJECT)</text>" }
-        $template = "<toast><visual><binding template=""ToastGeneric"">$image<text>$(& $esc $env:CN_TITLE)</text><text>$(& $esc $env:CN_BODY)</text>$attribution</binding></visual><audio src=""ms-winsoundevent:Notification.Default""/></toast>"
+        $template = "<toast><visual><binding template=""ToastGeneric"">$image<text>$(& $esc $env:CN_TITLE)</text><text>$(& $esc $env:CN_BODY)</text>$attribution</binding></visual><audio silent=""true""/></toast>"
         $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
         $xml.LoadXml($template)
         $toast = [Windows.UI.Notifications.ToastNotification]::new($xml)

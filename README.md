@@ -91,7 +91,7 @@ Claude Code hook → stdin (JSON) → claude-notify.sh → native notification
 
 | Platform | Method |
 |----------|--------|
-| Windows | PowerShell WinRT toast, registered as "Claude Code" (`HKCU\Software\Classes\AppUserModelId\ClaudeNotify`) |
+| Windows | PowerShell WinRT toast (silent), registered as "Claude Code" (`HKCU\Software\Classes\AppUserModelId\ClaudeNotify`) |
 | macOS | `osascript` (project name as subtitle) |
 | Linux | `notify-send -a "Claude Code"` |
 
