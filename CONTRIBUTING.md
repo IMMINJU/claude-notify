@@ -32,24 +32,17 @@ Copy this template and customize the text:
     "title": "✅ Done!",
     "body": "Task finished."
   },
-  "notification": {
-    "title": "🙋 Hey!",
-    "body": "{message}"
-  },
-  "task_completed": {
-    "title": "🎉 Complete!",
-    "body": "Background task done."
-  },
-  "permission_request": {
-    "title": "🙋 Permission?",
-    "body": "{tool} wants to run"
+  "stop_failure": {
+    "title": "⚠️ Stopped!",
+    "body": "API error: {error}"
   }
 }
 ```
 
 **Rules:**
-- `{message}` in `notification.body` gets replaced with the actual notification text
-- `{tool}` in `permission_request.body` gets replaced with the tool name (e.g., Bash, Write)
+- `stop` is shown when Claude finishes a task, `stop_failure` when a task stops on an API error
+- `{error}` in `stop_failure.body` gets replaced with the error type (e.g., `rate_limit`)
+- Don't use `"` inside titles and bodies (the parser is plain bash, no jq)
 - Emojis in titles are encouraged
 - Keep body text short — it needs to fit in a toast notification
 
@@ -63,7 +56,8 @@ echo '{"theme":"your-theme"}' > ~/.claude-notify/config.json
 cp -r themes/your-theme ~/.claude-notify/themes/
 
 # Test it
-echo '{"hook_event_name":"Stop","session_id":"test"}' | bash claude-notify.sh
+bash claude-notify.sh --test
+bash claude-notify.sh --test fail
 ```
 
 ### 5. Submit a PR
@@ -90,16 +84,21 @@ That's it. New themes work automatically — no code changes needed.
 ### Prerequisites
 
 - Bash (Git Bash on Windows)
+- Python 3 (only `--setup` / `--uninstall` use it)
 
 ### Testing
 
 ```bash
 # Test a notification
-echo '{"hook_event_name":"Stop","session_id":"test"}' | bash claude-notify.sh
+bash claude-notify.sh --test
+bash claude-notify.sh --test fail
+
+# Feed a hook payload directly
+echo '{"hook_event_name":"StopFailure","error":"rate_limit","cwd":"/home/me/my-app"}' | bash claude-notify.sh
 
 # Test with a specific theme
-echo '{"theme":"cat"}' > ~/.claude-notify/config.json
-echo '{"hook_event_name":"PermissionRequest","tool_name":"Bash","session_id":"test"}' | bash claude-notify.sh
+bash claude-notify.sh --theme cat
+bash claude-notify.sh --test
 ```
 
 ### Project Structure

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Claude Notify installer
-# Usage: curl -fsSL https://raw.githubusercontent.com/IMMINJU/claude-notify/main/install.sh | sh
+# Usage: curl -fsSL https://raw.githubusercontent.com/IMMINJU/claude-notify/main/install.sh | bash
 
 set -euo pipefail
 

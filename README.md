@@ -1,6 +1,6 @@
 # Claude Notify
 
-Desktop notifications for [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
+Desktop notifications for [Claude Code](https://code.claude.com/docs) when a task finishes.
 
 I built this because I kept missing Claude Code finishing tasks while working in other windows. Supports custom themes so you can make notifications your own.
 
@@ -16,19 +16,21 @@ I built this because I kept missing Claude Code finishing tasks while working in
 
 Sends a native notification when:
 
-- Task finishes (`Stop`)
-- Claude sends a notification (`Notification`)
-- Permission prompt appears (`PermissionRequest`)
-- Background task completes (`TaskCompleted`)
+- Claude finishes a task (`Stop`)
+- A task stops on an API error, such as a rate limit (`StopFailure`)
 
-Other hook events are ignored.
+Each notification shows the project folder name, so you can tell parallel sessions apart. On Windows the toast header reads **Claude Code** with the theme icon, and the project name sits in the small line at the bottom.
+
+Hooks run with `async: true`, so notifications never slow Claude down.
+
+Permission prompts are not covered. If you need those, Claude Code's own `Notification` hook (matcher `permission_prompt`) is the place for it.
 
 ## Install
 
 **macOS / Linux:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/IMMINJU/claude-notify/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/IMMINJU/claude-notify/main/install.sh | bash
 ```
 
 **Windows (PowerShell):**
@@ -45,7 +47,16 @@ cd claude-notify
 bash claude-notify.sh --setup
 ```
 
-This registers hooks in `~/.claude/settings.json`.
+This registers `Stop` and `StopFailure` hooks in `~/.claude/settings.json` (Python is used to edit the file safely). Your other hooks are left alone.
+
+Updating from an older version: run the installer or `--setup` again. It removes the old `Notification`, `PermissionRequest` and `TaskCompleted` hooks.
+
+Check that it works:
+
+```bash
+bash ~/.claude-notify/claude-notify.sh --test        # task finished
+bash ~/.claude-notify/claude-notify.sh --test fail   # task stopped on an error
+```
 
 ## Themes
 
@@ -60,23 +71,17 @@ claude-notify.sh --theme cat      # switch theme
 
 Create `~/.claude-notify/themes/your-theme/` with:
 
-- `icon.png` — 128x128 notification icon
+- `icon.png` — square notification icon (128–256 px)
 - `messages.json` — notification messages:
 
 ```json
 {
   "stop": { "title": "Done!", "body": "Task finished." },
-  "notification": { "title": "Hey!", "body": "{message}" },
-  "task_completed": { "title": "Complete!", "body": "Background task done." },
-  "permission_request": { "title": "Permission?", "body": "{tool} wants to run" }
+  "stop_failure": { "title": "Stopped!", "body": "API error: {error}" }
 }
 ```
 
-`{message}` and `{tool}` are replaced with actual values at runtime.
-
-## Multi-session
-
-When multiple Claude Code sessions are running, notifications include a label (`[A]`, `[B]`, ...) to identify the session.
+`{error}` is replaced with the error type (e.g. `rate_limit`). If a theme has no `stop_failure`, the default theme's message is used.
 
 ## How it works
 
@@ -86,19 +91,23 @@ Claude Code hook → stdin (JSON) → claude-notify.sh → native notification
 
 | Platform | Method |
 |----------|--------|
-| Windows | PowerShell WinRT toast |
-| macOS | `osascript` |
-| Linux | `notify-send` |
+| Windows | PowerShell WinRT toast, registered as "Claude Code" (`HKCU\Software\Classes\AppUserModelId\ClaudeNotify`) |
+| macOS | `osascript` (project name as subtitle) |
+| Linux | `notify-send -a "Claude Code"` |
 
 ## Requirements
 
-Bash. Git Bash on Windows, any shell on macOS/Linux. No other dependencies.
+- Bash (Git Bash on Windows)
+- Python 3, for `--setup` and `--uninstall` only
+- Linux: `notify-send` (libnotify)
 
 ## Uninstall
 
 ```bash
 claude-notify.sh --uninstall
 ```
+
+This removes the hooks, `~/.claude-notify` (including any custom themes in it) and, on Windows, the "Claude Code" notification registration.
 
 ## Contributing
 

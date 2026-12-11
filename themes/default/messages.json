@@ -1,18 +1,10 @@
 {
   "stop": {
-    "title": "✅ Task Complete",
+    "title": "Task complete",
     "body": "Claude finished the task."
   },
-  "notification": {
-    "title": "🙋 Needs Attention",
-    "body": "{message}"
-  },
-  "task_completed": {
-    "title": "🎉 Task Complete",
-    "body": "Background task finished."
-  },
-  "permission_request": {
-    "title": "🙋 Permission Required",
-    "body": "{tool} wants to run"
+  "stop_failure": {
+    "title": "Task stopped",
+    "body": "API error: {error}"
   }
 }
